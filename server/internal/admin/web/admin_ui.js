@@ -7,10 +7,12 @@ const state={loading:new Set(),publishing:new Set(),status:null,accounts:[],grou
 const titles={maintenance:'维护工具',evolution:'卡牌进化链','activity-rewards':'圣剑杯与探索','player-policy':'公告与奖励',drops:'Boss 掉落',exchanges:'兑换所配置',shop:'道具商店','pool-editor':'卡池配置',dashboard:'运行概览',accounts:'账号管理',mail:'礼物发放',bosses:'Boss 发布',gachas:'扭蛋发布',audit:'操作审计',settings:'运营设置'};
 titles.collections="称号与礼盒";titles.cdk="礼包兑换码";titles.missions="任务管理";
 titles['custom-cards']='自制卡牌';titles['dungeon-schedule']='副本日程表';
+titles['custom-avatar']='3D 变身制作';
 titles['custom-stamps']='自制表情';
 titles['custom-bosses']='自定义 Boss';
 titles['custom-bosses-2d']='自制2DBOSS';titles['custom-bosses-3d']='自制3DBOSS';
 const viewMeta={
+  'custom-avatar':['战斗与活动','导入变身素材，预览动作、事件和 2D 图片并导出资源'],
   'custom-cards':['扭蛋与商店','复制卡牌、上传卡面、组合技能效果并生成资源更新包'],
   'custom-stamps':['扭蛋与商店','制作文字、图片和带声音的表情，保存设计并生成资源更新包'],
   missions:['系统','每日与成就任务、完成条件及多种奖励'],
@@ -155,6 +157,7 @@ async function loadView(name,force=false){
     else if(name==='cdk')await loadCDKWorkspace();
     else if(name==='bosses')await loadBossPublication(state.bossCatalog);
     else if(name==='custom-bosses')await loadCustomBossPage();
+    else if(name==='custom-avatar')await loadCustomAvatar();
     else if(name==='dungeon-schedule')await loadDungeonSchedule();
     else if(name==='gachas'){
       const [presets,policy]=await Promise.all([api('/api/gacha-presets'),api('/api/gacha-policy')]);

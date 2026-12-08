@@ -149,6 +149,7 @@ type adminAssetManifest struct {
 }
 
 type API struct {
+	avatarStudio           avatarStudio
 	accounts               *accountstore.Accounts
 	business               AccountRuntime
 	operations             *Operations

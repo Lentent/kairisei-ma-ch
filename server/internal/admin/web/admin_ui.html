@@ -46,6 +46,7 @@
       <button data-view="bosses"><svg class="icon"><use href="#i-flag"/></svg><span>Boss 发布</span></button>
       <button data-view="custom-bosses-2d"><svg class="icon"><use href="#i-wrench"/></svg><span>自制2DBOSS</span></button>
       <button data-view="custom-bosses-3d"><svg class="icon"><use href="#i-wrench"/></svg><span>自制3DBOSS</span></button>
+      <button data-view="custom-avatar"><svg class="icon"><use href="#i-wrench"/></svg><span>3D 变身制作</span></button>
       <button data-view="dungeon-schedule"><svg class="icon"><use href="#i-scroll"/></svg><span>副本日程表</span></button>
       <button data-view="drops"><svg class="icon"><use href="#i-gem"/></svg><span>Boss 掉落</span></button>
       <button data-view="activity-rewards"><svg class="icon"><use href="#i-trophy"/></svg><span>圣剑杯与探索</span></button>
@@ -127,6 +128,86 @@
       <label>更新包保存目录（服务器绝对路径） <input id="custom-card-export-dir" placeholder="留空则下载到浏览器"></label>
       <div class="savebar"><div class="savebar-status"><span class="hint" id="custom-card-status" aria-live="polite">保存草稿后可生成更新包。</span></div><div class="savebar-actions"><button class="primary" id="custom-card-save" data-save-shortcut>保存草稿</button><button class="secondary" id="custom-card-package">生成资源更新包</button></div></div>
     </section>
+    <section class="view content-editor" id="custom-avatar">
+      <section class="panel avatar-studio-panel">
+        <div class="panel-head"><h2>导入素材</h2><span class="pill">艾丝 · avt_120</span></div>
+        <div class="avatar-studio-grid">
+          <label>模型 FBX <input id="avatar-model" type="file" accept=".fbx"></label>
+          <label>武器 FBX（可选） <input id="avatar-weapon" type="file" accept=".fbx"></label>
+          <label>材质 PNG <input id="avatar-textures" type="file" accept=".png" multiple></label>
+          <label>动画 FBX <input id="avatar-animations" type="file" accept=".fbx" multiple></label>
+        </div>
+        <p class="hint">贴图文件名使用 FBX 的材质名。动画须使用同一套骨架，每个 FBX 包含一段动作。</p>
+        <div class="avatar-studio-actions">
+          <button class="primary" id="avatar-import" type="button">解析素材</button>
+          <label>已有素材 ZIP <input id="avatar-zip" type="file" accept=".zip"></label>
+          <button class="secondary" id="avatar-restore" type="button" hidden>切换到上一份素材</button>
+        </div>
+        <p id="avatar-message" class="hint" role="status" aria-live="polite"></p>
+        <p id="avatar-material-warnings" class="hint" hidden></p>
+      </section>
+
+      <div id="avatar-editor" hidden>
+        <div class="avatar-studio-columns">
+          <section class="panel avatar-studio-panel">
+            <div class="panel-head"><h2>3D 预览</h2><span id="avatar-mesh-count" class="hint"></span></div>
+            <canvas id="avatar-stage" aria-label="变身角色三维预览，可拖动旋转和滚轮缩放"></canvas>
+            <div class="avatar-studio-actions">
+              <label>动作 <select id="avatar-play-motion" aria-label="预览动作"></select></label>
+              <button class="secondary" id="avatar-preview" type="button">更新预览</button>
+              <button class="secondary" id="avatar-play" type="button">播放</button>
+              <button class="secondary" id="avatar-step" type="button">下一帧</button>
+              <label>速度 <select id="avatar-speed"><option value="1">1×</option><option value=".5">0.5×</option><option value=".25">0.25×</option></select></label>
+              <button class="secondary" id="avatar-battle-view" type="button">战斗视角</button>
+            </div>
+            <div class="avatar-timeline">
+              <div id="avatar-markers" aria-hidden="true"></div>
+              <input id="avatar-seek" type="range" min="0" max="1" step=".001" value="0" aria-label="拖动预览进度">
+            </div>
+            <output id="avatar-time">0.00 / 0.00 秒</output>
+            <p class="hint">浏览器预览使用同一组骨架和动作曲线。游戏镜头、材质和特效以客户端画面为准。</p>
+          </section>
+          <section class="panel avatar-studio-panel">
+            <div class="panel-head"><h2>模型与挂点</h2></div>
+            <div class="avatar-studio-grid">
+              <label>缩放 <input id="avatar-scale" type="number" min=".05" max="20" step=".05"></label>
+              <label>垂直偏移 <input id="avatar-height" type="number" min="-10" max="10" step=".01"></label>
+              <label>朝向（度） <input id="avatar-yaw" type="number" min="-360" max="360" step="1"></label>
+              <label>武器旋转（度） <input id="avatar-weapon-roll" type="number" min="-360" max="360" step="1"></label>
+              <label>武器 X <input id="avatar-offset-x" type="number" min="-10" max="10" step=".01"></label>
+              <label>武器 Y <input id="avatar-offset-y" type="number" min="-10" max="10" step=".01"></label>
+              <label>武器 Z <input id="avatar-offset-z" type="number" min="-10" max="10" step=".01"></label>
+              <label class="check"><input id="avatar-flip" type="checkbox"> 冒险者骨架翻转</label>
+            </div>
+            <div class="avatar-studio-grid" id="avatar-bones"></div>
+          </section>
+        </div>
+
+        <div class="avatar-studio-columns">
+          <section class="panel avatar-studio-panel">
+            <div class="panel-head"><h2>动作映射</h2><span id="avatar-motion-count" class="hint"></span></div>
+            <div id="avatar-mappings" class="avatar-scroll"></div>
+          </section>
+          <section class="panel avatar-studio-panel">
+            <div class="panel-head"><h2>模板事件</h2><span id="avatar-event-count" class="hint"></span></div>
+            <label>事件片段 <select id="avatar-event" aria-label="事件片段"></select></label>
+            <p class="hint">选择一段事件以叠加时间标记，例如攻击的命中和音效。导出沿用模板登记。</p>
+            <ol id="avatar-event-list" class="avatar-scroll"></ol>
+          </section>
+        </div>
+
+        <section class="panel avatar-studio-panel">
+          <div class="panel-head"><h2>游戏内 2D 图片</h2></div>
+          <div class="avatar-studio-columns" id="avatar-portraits"></div>
+          <div class="avatar-studio-actions">
+            <button class="secondary" id="avatar-save" type="button">保存草稿</button>
+            <button class="primary" id="avatar-export" type="button">导出资源更新包</button>
+            <span id="avatar-export-status" class="hint" role="status"></span>
+          </div>
+        </section>
+      </div>
+    </section>
+
     <section class="view content-editor" id="custom-stamps">
       <div class="view-alert" hidden role="alert"></div>
       <div class="panel"><div class="panel-head"><h2>自制表情</h2><span class="pill" id="custom-stamp-version">草稿 v0</span></div><div class="panel-body">
@@ -847,6 +928,8 @@
 <script defer src="/collections.js"></script>
 <script defer src="/custom-cards.js"></script>
 <script defer src="/custom-stamps.js"></script>
+<script defer src="/avatar-preview.js"></script>
+<script defer src="/custom-avatar.js"></script>
 <script defer src="/player-policy.js"></script>
 <script defer src="/dungeon-schedule.js"></script>
 <script defer src="/missions.js"></script>
